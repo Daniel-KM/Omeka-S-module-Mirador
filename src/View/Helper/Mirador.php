@@ -197,7 +197,7 @@ class Mirador extends AbstractHelper
      *
      * The legacy hardcoded "iiif" renderer is used when the module Iiif Server
      * is not installed. The pages of a pdf are displayed as images when the
-     * option of Iiif Server is set, but only in manifests v3 (Mirador 3 and 4).
+     * option of Iiif Server is set.
      */
     protected function hasManagedMedia(array $medias): bool
     {
@@ -207,10 +207,14 @@ class Mirador extends AbstractHelper
             ? $plugins->get('isIiifMedia')
             : fn ($media, $type = null) => $media->renderer() === 'iiif';
 
+        $isPdfPages = (bool) $view->setting('iiifserver_manifest_pdf_pages');
+
         if ($this->version === '2') {
             foreach ($medias as $media) {
+                $mediaType = (string) $media->mediaType();
                 if ($isIiifMedia($media, 'image')
-                    || substr((string) $media->mediaType(), 0, 5) === 'image'
+                    || substr($mediaType, 0, 5) === 'image'
+                    || ($isPdfPages && $mediaType === 'application/pdf')
                 ) {
                     return true;
                 }
@@ -218,7 +222,6 @@ class Mirador extends AbstractHelper
             return false;
         }
 
-        $isPdfPages = (bool) $view->setting('iiifserver_manifest_pdf_pages');
         foreach ($medias as $media) {
             $mediaType = (string) $media->mediaType();
             if ($isIiifMedia($media)
