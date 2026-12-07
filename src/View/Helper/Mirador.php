@@ -174,35 +174,7 @@ class Mirador extends AbstractHelper
                     // return $view->translate('This item has no files and is not displayable.');
                     return '';
                 }
-                // Display the viewer only when at least one media is managed.
-                // Use the IiifServer plugin if installed, else fallback to the
-                // legacy hardcoded "iiif" ingester name.
-                $plugins = $this->getView()->getHelperPluginManager();
-                $isIiifMedia = $plugins->has('isIiifMedia')
-                    ? $plugins->get('isIiifMedia')
-                    : fn ($media, $type = null) => $media->renderer() === 'iiif';
-                $hasManagedMedia = false;
-                if ($this->version === '2') {
-                    foreach ($medias as $media) {
-                        if ($isIiifMedia($media, 'image')
-                            || substr((string) $media->mediaType(), 0, 5) === 'image'
-                        ) {
-                            $hasManagedMedia = true;
-                            break;
-                        }
-                    }
-                } else {
-                    foreach ($medias as $media) {
-                        if ($isIiifMedia($media)
-                            || in_array(substr((string) $media->mediaType(), 0, 5), ['image', 'audio', 'video'])
-                        ) {
-                            $hasManagedMedia = true;
-                            break;
-                        }
-                    }
-                }
-
-                if (!$hasManagedMedia) {
+                if (!$this->hasManagedMedia($medias)) {
                     return '';
                 }
                 break;
@@ -218,6 +190,45 @@ class Mirador extends AbstractHelper
         /** @see \IiifServer\View\Helper\IiifUrl */
         $urlManifest = $view->iiifUrl($resource);
         return $this->render($urlManifest, $options, $resourceName);
+    }
+
+    /**
+     * Check if at least one media is displayable by the viewer.
+     *
+     * The legacy hardcoded "iiif" renderer is used when the module Iiif Server
+     * is not installed. The pages of a pdf are displayed as images when the
+     * option of Iiif Server is set, but only in manifests v3 (Mirador 3 and 4).
+     */
+    protected function hasManagedMedia(array $medias): bool
+    {
+        $view = $this->getView();
+        $plugins = $view->getHelperPluginManager();
+        $isIiifMedia = $plugins->has('isIiifMedia')
+            ? $plugins->get('isIiifMedia')
+            : fn ($media, $type = null) => $media->renderer() === 'iiif';
+
+        if ($this->version === '2') {
+            foreach ($medias as $media) {
+                if ($isIiifMedia($media, 'image')
+                    || substr((string) $media->mediaType(), 0, 5) === 'image'
+                ) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        $isPdfPages = (bool) $view->setting('iiifserver_manifest_pdf_pages');
+        foreach ($medias as $media) {
+            $mediaType = (string) $media->mediaType();
+            if ($isIiifMedia($media)
+                || in_array(substr($mediaType, 0, 5), ['image', 'audio', 'video'])
+                || ($isPdfPages && $mediaType === 'application/pdf')
+            ) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
