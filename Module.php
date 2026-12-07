@@ -57,10 +57,10 @@ class Module extends AbstractModule
         $plugins = $services->get('ControllerPluginManager');
         $translator = $services->get('MvcTranslator');
 
-        if (!method_exists($this, 'checkModuleActiveVersion') || !$this->checkModuleActiveVersion('Common', '3.4.96')) {
+        if (!method_exists($this, 'checkModuleActiveVersion') || !$this->checkModuleActiveVersion('Common', '3.4.98')) {
             $message = new \Omeka\Stdlib\Message(
                 $translator->translate('The module %1$s should be upgraded to version %2$s or later.'), // @translate
-                'Common', '3.4.96'
+                'Common', '3.4.98'
             );
             throw new \Omeka\Module\Exception\ModuleCannotInstallException((string) $message);
         }
