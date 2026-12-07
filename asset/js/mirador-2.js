@@ -1,7 +1,11 @@
 'use strict';
 
-jQuery(document).ready(function(){
-    Object.keys(miradors).forEach(viewerId => {
-        Mirador(miradors[viewerId]);
-    });
-});
+(function () {
+    const init = () => {
+        Object.keys(miradors).forEach(viewerId => {
+            Mirador(miradors[viewerId]);
+        });
+    };
+
+    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
+})();
