@@ -407,6 +407,23 @@ comments and trailing comma, etc. Check your json on a site such [jsonformatter.
 
 The specific keys of each plugin can be added to the config too.
 
+Example:
+
+```json
+{
+    "osdConfig": {
+        "maxZoomPixelRatio": 10
+    },
+    "window": {
+        "views": [
+            { "key": "single" },
+            { "key": "book" },
+            { "key": "gallery" }
+        ]
+    }
+}
+```
+
 #### Locale and translations
 
 The locale forwarded to the viewer is resolved through a cascade:
